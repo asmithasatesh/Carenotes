@@ -1,0 +1,32 @@
+# Secrets
+.env
+*.pfx
+*.key
+
+# Node / React
+node_modules/
+dist/
+.vite/
+coverage/
+playwright-report/
+test-results/
+
+# .NET
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Editors and OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
