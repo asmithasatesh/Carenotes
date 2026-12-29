@@ -1,35 +1,33 @@
 import { useState } from 'react'
-import { ClientCard } from './components/ClientCard'
-import { NoteForm } from './components/NoteForm'
-import { clients } from './data/clients'
+import { Route, Routes } from 'react-router'
+import { Layout } from './components/Layout'
+import { clients as initialClients } from './data/clients'
+import { ClientListPage } from './pages/ClientListPage'
+import { ClientPage } from './pages/ClientPage'
+import { NotFoundPage } from './pages/NotFoundPage'
 
 function App() {
-  const [highRiskOnly, setHighRiskOnly] = useState(false)
+  const [clients, setClients] = useState(initialClients)
 
-  const visibleClients = highRiskOnly
-    ? clients.filter((client) => client.risk === 'high')
-    : clients
+  function saveNote(clientId: number, text: string) {
+    setClients((current) =>
+      current.map((client) =>
+        client.id === clientId ? { ...client, lastNote: text } : client,
+      ),
+    )
+  }
 
   return (
-    <main>
-      <h1>CareNotes</h1>
-
-      <NoteForm onSave={(text) => alert(`Note saved: ${text}`)} />
-
-      <p>Clients: {visibleClients.length}</p>
-      <label>
-        <input
-          type="checkbox"
-          checked={highRiskOnly}
-          onChange={(event) => setHighRiskOnly(event.target.checked)}
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<ClientListPage clients={clients} />} />
+        <Route
+          path="clients/:id"
+          element={<ClientPage clients={clients} onSaveNote={saveNote} />}
         />
-        Show high-risk only
-      </label>
-
-      {visibleClients.map((client) => (
-        <ClientCard key={client.id} client={client} />
-      ))}
-    </main>
+        <Route path="*" element={<NotFoundPage title="Page not found" />} />
+      </Route>
+    </Routes>
   )
 }
 

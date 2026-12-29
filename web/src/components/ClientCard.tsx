@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import type { Client } from '../types/client'
 
 interface ClientCardProps {
@@ -7,8 +8,10 @@ interface ClientCardProps {
 export function ClientCard({ client }: ClientCardProps) {
   return (
     <article>
-      <h2>{client.name}</h2>
-      {client.risk === 'high' && <strong>High risk</strong>}
+      <h2>
+        <Link to={`/clients/${client.id}`}>{client.name}</Link>
+      </h2>
+      {client.risk === 'high' && <strong className="high-risk">High risk</strong>}
       <p>
         Age {client.age}, {client.area}
       </p>
