@@ -30,3 +30,6 @@ venv/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Design files (kept on this PC only)
+/design/
