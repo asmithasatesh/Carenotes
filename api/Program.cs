@@ -12,6 +12,9 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+
+    using var scope = app.Services.CreateScope();
+    await SeedData.AddAsync(scope.ServiceProvider.GetRequiredService<CareNotesDbContext>());
 }
 
 app.UseHttpsRedirection();
