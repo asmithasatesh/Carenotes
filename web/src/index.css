@@ -1,59 +1,351 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
+  font-family: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  font-size: 16px;
   line-height: 1.5;
-  color: #1f2933;
-  background: #f5f7f9;
+  color: var(--color-ink);
+  background: var(--color-page);
 }
 
-header {
-  display: flex;
-  gap: 24px;
-  padding: 12px 16px;
-  color: white;
-  background: #1f5f5b;
+h1,
+h2,
+p {
+  margin: 0;
 }
 
-header a {
-  color: white;
+h1 {
+  font-size: 28px;
+  line-height: 1.25;
+}
+
+h2 {
+  margin-top: 24px;
+  font-size: 20px;
+}
+
+a {
+  color: var(--color-action);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-action);
+  outline-offset: 2px;
 }
 
 main {
   max-width: 640px;
   margin: 0 auto;
-  padding: 16px;
+  padding: 20px;
 }
 
-article {
-  margin-top: 16px;
-  padding: 16px;
-  background: white;
-  border: 1px solid #d5dce2;
-  border-radius: 8px;
+.muted {
+  color: var(--color-muted);
 }
 
-article h2 {
-  margin: 0;
+.small {
+  font-size: 15px;
 }
 
-.high-risk {
-  color: #b42318;
+.centred {
+  margin-top: 28px;
+  text-align: center;
 }
 
-form {
+/* Header */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 76px;
+  padding: 0 20px;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.app-header .avatar {
+  color: var(--color-action);
+  background: var(--color-action-soft);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.back-link {
+  display: inline-block;
+  padding: 4px 0;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.back-link::before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin: 0 6px 1px 3px;
+  border: solid currentColor;
+  border-width: 0 0 2.5px 2.5px;
+  transform: rotate(45deg);
+}
+
+/* Small shared pieces */
+.avatar {
   display: grid;
-  gap: 8px;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  font-size: 14px;
+  font-weight: 700;
+  background: var(--color-avatar);
+  border-radius: 50%;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  padding: 2px 9px;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 6px;
+}
+
+.tag-risk {
+  color: var(--color-risk);
+  background: var(--color-risk-soft);
+}
+
+.tag-late {
+  color: var(--color-late);
+  background: var(--color-late-soft);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 0 24px;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.button-primary {
+  color: white;
+  background: var(--color-action);
+}
+
+.button-late {
+  color: var(--color-late);
+  background: var(--color-late-soft);
+  border-color: var(--color-late-border);
+}
+
+/* My clients */
+.next-visit {
+  margin-top: 20px;
+  padding: 18px;
+  background: var(--color-surface);
+  border: 2px solid var(--color-action);
+  border-radius: 12px;
+}
+
+.next-visit h2 {
+  margin-top: 4px;
+  font-size: 24px;
+}
+
+.next-visit-time {
+  font-weight: 700;
+  color: var(--color-action);
+}
+
+.next-visit-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.next-visit-actions .button {
+  flex: 1;
+  padding: 0 8px;
+}
+
+.client-list {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.client-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 11px;
+  color: inherit;
+  text-decoration: none;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+}
+
+.client-card:hover {
+  border-color: var(--color-action);
+}
+
+.client-card .avatar {
+  align-self: center;
+}
+
+.client-card-text {
+  display: grid;
+  flex: 1;
+  font-size: 15px;
+}
+
+.client-card-text strong {
+  font-size: 18px;
+}
+
+/* Client page */
+.note-text {
+  white-space: pre-wrap;
+}
+
+main > .button {
   margin-top: 24px;
 }
 
-textarea {
-  min-height: 80px;
-  padding: 8px;
-  font: inherit;
+/* Write note */
+.note-header {
+  padding: 12px max(20px, calc((100% - 600px) / 2));
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-line);
 }
 
-button {
-  justify-self: start;
-  padding: 8px 16px;
+.note-header h1 {
+  font-size: 24px;
+}
+
+.note-form-body {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 16px 20px 24px;
+}
+
+.note-form-body > label {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.note-paper {
+  display: block;
+  width: 100%;
+  min-height: 372px;
+  margin: 12px 0 20px;
+  padding: 10px 14px 10px 39px;
   font: inherit;
+  font-size: 17.5px;
+  line-height: 32px;
+  color: inherit;
+  resize: vertical;
+  background-color: var(--color-surface);
+  background-image:
+    linear-gradient(
+      to right,
+      transparent 27px,
+      var(--color-paper-margin) 27px 28px,
+      transparent 28px
+    ),
+    repeating-linear-gradient(transparent 0 31px, var(--color-paper-line) 31px 32px);
+  background-repeat: no-repeat;
+  background-position:
+    0 0,
+    0 10px;
+  /* Makes the lines scroll together with the text. */
+  background-attachment: local;
+  border: 1px solid var(--color-field-border);
+  border-radius: var(--radius);
+}
+
+.topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+}
+
+.topics legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 700;
+}
+
+.topic {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 15px;
+  font-weight: 700;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.topic:has(:checked) {
+  color: var(--color-ok);
+  background: var(--color-ok-soft);
+}
+
+.topic input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--color-ok);
+}
+
+.action-bar {
+  position: sticky;
+  bottom: 0;
+  padding: 16px max(20px, calc((100% - 600px) / 2));
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-line);
+}
+
+.action-bar .button {
+  width: 100%;
 }

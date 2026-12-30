@@ -1,31 +1,53 @@
 import { Link, useParams } from 'react-router'
-import { NoteForm } from '../components/NoteForm'
+import { Tag } from '../components/Tag'
+import { isNoteDue, riskLabels } from '../lib/clients'
 import type { Client } from '../types/client'
 import { NotFoundPage } from './NotFoundPage'
 
 interface ClientPageProps {
   clients: Client[]
-  onSaveNote: (clientId: number, text: string) => void
 }
 
-export function ClientPage({ clients, onSaveNote }: ClientPageProps) {
+export function ClientPage({ clients }: ClientPageProps) {
   const { id } = useParams()
   const client = clients.find((c) => c.id === Number(id))
 
   if (!client) return <NotFoundPage title="Client not found" />
 
+  const { todaysVisit, lastNote, risk } = client
+
   return (
     <>
-      <Link to="/">Back to clients</Link>
+      <Link to="/" className="back-link">
+        My clients
+      </Link>
       <h1>{client.name}</h1>
-      {client.risk === 'high' && <strong className="high-risk">High risk</strong>}
-      <p>
+      <p className="muted">
         Age {client.age}, {client.area}
       </p>
-      <p>Care plan: {client.carePlan}</p>
-      <p>Last note: {client.lastNote ?? 'No notes yet'}</p>
+      <p className="tags">
+        {isNoteDue(client) && <Tag tone="late">Note due</Tag>}
+        {risk && <Tag tone="risk">{riskLabels[risk]}</Tag>}
+      </p>
 
-      <NoteForm onSave={(text) => onSaveNote(client.id, text)} />
+      <h2>Care plan</h2>
+      <p>{client.carePlan}</p>
+
+      <h2>Last note</h2>
+      {lastNote ? (
+        <>
+          <p className="muted small">Written {lastNote.when}</p>
+          <p className="note-text">{lastNote.text}</p>
+        </>
+      ) : (
+        <p>No notes yet</p>
+      )}
+
+      {todaysVisit && !todaysVisit.noteSaved && (
+        <Link to={`/clients/${client.id}/note`} className="button button-primary">
+          Write note
+        </Link>
+      )}
     </>
   )
 }
