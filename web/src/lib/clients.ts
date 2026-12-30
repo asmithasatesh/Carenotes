@@ -1,4 +1,4 @@
-import type { Client, RiskType } from '../types/client'
+import type { Client, RiskType, Visit } from '../types/client'
 
 export const riskLabels: Record<RiskType, string> = {
   Fall: 'Fall',
@@ -14,6 +14,10 @@ export function getInitials(name: string) {
     .join('')
 }
 
+export function hasEnded(visit: Visit) {
+  return new Date(visit.endsAt) <= new Date()
+}
+
 export function isNoteDue({ todaysVisit }: Client) {
-  return todaysVisit?.status === 'ended' && !todaysVisit.noteSaved
+  return todaysVisit !== null && hasEnded(todaysVisit) && !todaysVisit.hasNote
 }

@@ -1,27 +1,34 @@
+import { useClients } from '../api/clients'
 import { ClientCard } from '../components/ClientCard'
+import { LoadError } from '../components/LoadError'
 import { NextVisitCard } from '../components/NextVisitCard'
-import type { Client } from '../types/client'
+import { hasEnded } from '../lib/clients'
 
-interface ClientListPageProps {
-  clients: Client[]
-}
+export function ClientListPage() {
+  const { data: clients, isPending, refetch } = useClients()
 
-export function ClientListPage({ clients }: ClientListPageProps) {
+  if (isPending) return <p>Loading…</p>
+  if (!clients) return <LoadError onRetry={refetch} />
+
   const today = new Date().toLocaleDateString('en-IE', {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
   })
-  const nextClient = clients.find((client) => client.todaysVisit?.status === 'next')
+  const [next] = clients
+    .flatMap((client) =>
+      client.todaysVisit && !hasEnded(client.todaysVisit)
+        ? [{ client, visit: client.todaysVisit }]
+        : [],
+    )
+    .sort((a, b) => Date.parse(a.visit.startsAt) - Date.parse(b.visit.startsAt))
 
   return (
     <>
       <h1>My clients</h1>
       <p className="muted">{today}</p>
 
-      {nextClient?.todaysVisit && (
-        <NextVisitCard client={nextClient} visit={nextClient.todaysVisit} />
-      )}
+      {next && <NextVisitCard client={next.client} visit={next.visit} />}
 
       <h2>All my clients</h2>
       <ul className="client-list">

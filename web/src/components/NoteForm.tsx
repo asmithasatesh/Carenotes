@@ -4,9 +4,11 @@ const topics = ['Meds', 'Meals', 'Personal care', 'Mood', 'Risks']
 
 interface NoteFormProps {
   onSave: (text: string) => void
+  isSaving: boolean
+  errorMessage?: string
 }
 
-export function NoteForm({ onSave }: NoteFormProps) {
+export function NoteForm({ onSave, isSaving, errorMessage }: NoteFormProps) {
   const [text, setText] = useState('')
   const [covered, setCovered] = useState<string[]>([])
 
@@ -22,7 +24,7 @@ export function NoteForm({ onSave }: NoteFormProps) {
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (trimmed === '') return
+    if (trimmed === '' || isSaving) return
     onSave(trimmed)
   }
 
@@ -61,8 +63,17 @@ export function NoteForm({ onSave }: NoteFormProps) {
       </div>
 
       <div className="action-bar">
-        <button type="submit" className="button button-primary" disabled={trimmed === ''}>
-          Create care record
+        {errorMessage && (
+          <p role="alert" className="error-text">
+            {errorMessage}
+          </p>
+        )}
+        <button
+          type="submit"
+          className="button button-primary"
+          disabled={trimmed === '' || isSaving}
+        >
+          {isSaving ? 'Saving…' : 'Create care record'}
         </button>
       </div>
     </form>

@@ -1,11 +1,11 @@
 export type RiskType = 'Fall' | 'MissedMedication' | 'NotEating' | 'LowMood'
 
+// These match the API's responses. Dates arrive as ISO text.
 export interface Visit {
-  starts: string
-  ends: string
-  tasks: string
-  status: 'ended' | 'next'
-  noteSaved: boolean
+  id: number
+  startsAt: string
+  endsAt: string
+  hasNote: boolean
 }
 
 export interface Client {
@@ -14,7 +14,7 @@ export interface Client {
   age: number
   area: string
   carePlan: string
-  risk?: RiskType
-  todaysVisit?: Visit
-  lastNote?: { text: string; when: string }
+  lastNote: { text: string; createdAt: string } | null
+  todaysVisit: Visit | null
+  risks: RiskType[]
 }

@@ -236,6 +236,12 @@ main {
   font-size: 18px;
 }
 
+.error-text {
+  margin-bottom: 12px;
+  font-weight: 700;
+  color: var(--color-risk);
+}
+
 /* Client page */
 .note-text {
   white-space: pre-wrap;
