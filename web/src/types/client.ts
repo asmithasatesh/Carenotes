@@ -1,4 +1,12 @@
-export type RiskLevel = 'none' | 'low' | 'high'
+export type RiskType = 'Fall' | 'MissedMedication' | 'NotEating' | 'LowMood'
+
+export interface Visit {
+  starts: string
+  ends: string
+  tasks: string
+  status: 'ended' | 'next'
+  noteSaved: boolean
+}
 
 export interface Client {
   id: number
@@ -6,6 +14,7 @@ export interface Client {
   age: number
   area: string
   carePlan: string
-  risk: RiskLevel
-  lastNote?: string
+  risk?: RiskType
+  todaysVisit?: Visit
+  lastNote?: { text: string; when: string }
 }
