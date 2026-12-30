@@ -1,20 +1,26 @@
 import { Link, useParams } from 'react-router'
+import { useClient } from '../api/clients'
+import { ApiError } from '../api/http'
+import { LoadError } from '../components/LoadError'
+import { NoteList } from '../components/NoteList'
 import { Tag } from '../components/Tag'
 import { isNoteDue, riskLabels } from '../lib/clients'
-import type { Client } from '../types/client'
 import { NotFoundPage } from './NotFoundPage'
 
-interface ClientPageProps {
-  clients: Client[]
-}
-
-export function ClientPage({ clients }: ClientPageProps) {
+export function ClientPage() {
   const { id } = useParams()
-  const client = clients.find((c) => c.id === Number(id))
+  const { data: client, isPending, error, refetch } = useClient(Number(id))
 
-  if (!client) return <NotFoundPage title="Client not found" />
+  if (isPending) return <p>Loading…</p>
+  if (!client) {
+    return error instanceof ApiError && error.status === 404 ? (
+      <NotFoundPage title="Client not found" />
+    ) : (
+      <LoadError onRetry={refetch} />
+    )
+  }
 
-  const { todaysVisit, lastNote, risk } = client
+  const { todaysVisit, risks } = client
 
   return (
     <>
@@ -27,26 +33,30 @@ export function ClientPage({ clients }: ClientPageProps) {
       </p>
       <p className="tags">
         {isNoteDue(client) && <Tag tone="late">Note due</Tag>}
-        {risk && <Tag tone="risk">{riskLabels[risk]}</Tag>}
+        {risks.map((risk) => (
+          <Tag key={risk} tone="risk">
+            {riskLabels[risk]}
+          </Tag>
+        ))}
       </p>
 
       <h2>Care plan</h2>
       <p>{client.carePlan}</p>
 
-      <h2>Last note</h2>
-      {lastNote ? (
-        <>
-          <p className="muted small">Written {lastNote.when}</p>
-          <p className="note-text">{lastNote.text}</p>
-        </>
-      ) : (
-        <p>No notes yet</p>
-      )}
+      <div className="section-heading">
+        <h2>Recent notes</h2>
+        <Link to={`/clients/${client.id}/notes`}>See all</Link>
+      </div>
+      <NoteList clientId={client.id} limit={3} />
 
-      {todaysVisit && !todaysVisit.noteSaved && (
+      {todaysVisit && !todaysVisit.hasNote ? (
         <Link to={`/clients/${client.id}/note`} className="button button-primary">
           Write note
         </Link>
+      ) : (
+        <p className="muted centred">
+          {todaysVisit ? "Today's note is already written." : 'No visit today, so no note to write.'}
+        </p>
       )}
     </>
   )

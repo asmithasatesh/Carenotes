@@ -4,3 +4,30 @@ GET {{CareNotes.Api_HostAddress}}/openapi/v1.json
 Accept: application/json
 
 ###
+
+GET {{CareNotes.Api_HostAddress}}/api/clients
+Accept: application/json
+
+###
+
+GET {{CareNotes.Api_HostAddress}}/api/clients/1
+Accept: application/json
+
+###
+
+GET {{CareNotes.Api_HostAddress}}/api/clients/1/notes
+Accept: application/json
+
+###
+
+POST {{CareNotes.Api_HostAddress}}/api/visits/5/note
+Content-Type: application/json
+
+{ "text": "Took her morning tablets with water. Ate half her porridge." }
+
+###
+
+GET {{CareNotes.Api_HostAddress}}/api/notes/4/care-record
+Accept: application/json
+
+###

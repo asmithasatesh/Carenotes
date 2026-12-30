@@ -8,7 +8,11 @@ public static class SeedData
 {
     public static async Task AddAsync(CareNotesDbContext db)
     {
-        if (await db.Clients.AnyAsync()) return;
+        if (await db.Clients.AnyAsync())
+        {
+            await AddTodaysVisitsAsync(db);
+            return;
+        }
 
         var mary = new Carer { Name = "Mary Joyce" };
         var liam = new Carer { Name = "Liam Sample" };
@@ -69,6 +73,22 @@ public static class SeedData
             NewVisit(nora, mary, At(0, 9, 0), At(0, 9, 45)),
             NewVisit(patrick, mary, At(0, 11, 0), At(0, 11, 45)));
 
+        await db.SaveChangesAsync();
+    }
+
+    // Gives Nora and Patrick a visit each new day, so there is always a note to write.
+    private static async Task AddTodaysVisitsAsync(CareNotesDbContext db)
+    {
+        if (await db.Visits.AnyAsync(v => v.StartsAt >= At(0, 0, 0))) return;
+
+        var mary = await db.Carers.FirstOrDefaultAsync(c => c.Name == "Mary Joyce");
+        var nora = await db.Clients.FirstOrDefaultAsync(c => c.Name == "Nora Keane");
+        var patrick = await db.Clients.FirstOrDefaultAsync(c => c.Name == "Patrick Doyle");
+        if (mary is null || nora is null || patrick is null) return;
+
+        db.Visits.AddRange(
+            NewVisit(nora, mary, At(0, 9, 0), At(0, 9, 45)),
+            NewVisit(patrick, mary, At(0, 11, 0), At(0, 11, 45)));
         await db.SaveChangesAsync();
     }
 

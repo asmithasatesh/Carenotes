@@ -1,31 +1,53 @@
 import { Link, useNavigate, useParams } from 'react-router'
+import { useClient, useSaveNote } from '../api/clients'
+import { ApiError } from '../api/http'
+import { LoadError } from '../components/LoadError'
 import { NoteForm } from '../components/NoteForm'
-import type { Client } from '../types/client'
+import { formatTime } from '../lib/dates'
 import { NotFoundPage } from './NotFoundPage'
 
-interface WriteNotePageProps {
-  clients: Client[]
-  onSaveNote: (clientId: number, text: string) => void
+function getSaveError(error: Error | null) {
+  if (!error) return undefined
+  if (error instanceof ApiError && error.status === 409) return 'This visit already has a note.'
+  return "Your note wasn't saved. It's still here, so please try again."
 }
 
-export function WriteNotePage({ clients, onSaveNote }: WriteNotePageProps) {
+export function WriteNotePage() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const client = clients.find((c) => c.id === Number(id))
+  const { data: client, isPending, error, refetch } = useClient(Number(id))
+  const saveNote = useSaveNote()
 
-  if (!client?.todaysVisit) {
+  if (isPending) return <main>Loading…</main>
+  if (!client) {
     return (
       <main>
-        <NotFoundPage title={client ? 'No visit today' : 'Client not found'} />
+        {error instanceof ApiError && error.status === 404 ? (
+          <NotFoundPage title="Client not found" />
+        ) : (
+          <LoadError onRetry={refetch} />
+        )}
       </main>
     )
   }
 
   const { id: clientId, name, todaysVisit } = client
 
+  if (!todaysVisit) {
+    return (
+      <main>
+        <NotFoundPage title="No visit today" />
+      </main>
+    )
+  }
+
+  const { id: visitId, startsAt, endsAt } = todaysVisit
+
   function handleSave(text: string) {
-    onSaveNote(clientId, text)
-    navigate(`/clients/${clientId}`, { replace: true })
+    saveNote.mutate(
+      { visitId, text },
+      { onSuccess: () => navigate(`/clients/${clientId}`, { replace: true }) },
+    )
   }
 
   return (
@@ -36,10 +58,14 @@ export function WriteNotePage({ clients, onSaveNote }: WriteNotePageProps) {
         </Link>
         <h1>Care note</h1>
         <p className="muted small">
-          {name}, today {todaysVisit.starts} to {todaysVisit.ends}
+          {name}, today {formatTime(startsAt)} to {formatTime(endsAt)}
         </p>
       </header>
-      <NoteForm onSave={handleSave} />
+      <NoteForm
+        onSave={handleSave}
+        isSaving={saveNote.isPending}
+        errorMessage={getSaveError(saveNote.error)}
+      />
     </>
   )
 }
