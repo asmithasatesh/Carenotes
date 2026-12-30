@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Client } from '../types/client'
+import type { Note } from '../types/note'
 import { request } from './http'
 
 export function useClients() {
@@ -13,6 +14,13 @@ export function useClient(id: number) {
   return useQuery<Client>({
     queryKey: ['clients', id],
     queryFn: () => request(`/api/clients/${id}`),
+  })
+}
+
+export function useNotes(clientId: number) {
+  return useQuery<Note[]>({
+    queryKey: ['clients', clientId, 'notes'],
+    queryFn: () => request(`/api/clients/${clientId}/notes`),
   })
 }
 

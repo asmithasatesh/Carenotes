@@ -2,9 +2,9 @@ import { Link, useParams } from 'react-router'
 import { useClient } from '../api/clients'
 import { ApiError } from '../api/http'
 import { LoadError } from '../components/LoadError'
+import { NoteList } from '../components/NoteList'
 import { Tag } from '../components/Tag'
 import { isNoteDue, riskLabels } from '../lib/clients'
-import { formatWhen } from '../lib/dates'
 import { NotFoundPage } from './NotFoundPage'
 
 export function ClientPage() {
@@ -20,7 +20,7 @@ export function ClientPage() {
     )
   }
 
-  const { todaysVisit, lastNote, risks } = client
+  const { todaysVisit, risks } = client
 
   return (
     <>
@@ -43,20 +43,20 @@ export function ClientPage() {
       <h2>Care plan</h2>
       <p>{client.carePlan}</p>
 
-      <h2>Last note</h2>
-      {lastNote ? (
-        <>
-          <p className="muted small">Written {formatWhen(lastNote.createdAt)}</p>
-          <p className="note-text">{lastNote.text}</p>
-        </>
-      ) : (
-        <p>No notes yet</p>
-      )}
+      <div className="section-heading">
+        <h2>Recent notes</h2>
+        <Link to={`/clients/${client.id}/notes`}>See all</Link>
+      </div>
+      <NoteList clientId={client.id} limit={3} />
 
-      {todaysVisit && !todaysVisit.hasNote && (
+      {todaysVisit && !todaysVisit.hasNote ? (
         <Link to={`/clients/${client.id}/note`} className="button button-primary">
           Write note
         </Link>
+      ) : (
+        <p className="muted centred">
+          {todaysVisit ? "Today's note is already written." : 'No visit today, so no note to write.'}
+        </p>
       )}
     </>
   )
