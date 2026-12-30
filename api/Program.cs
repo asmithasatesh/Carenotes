@@ -1,9 +1,13 @@
+using System.Text.Json.Serialization;
 using CareNotes.Api.Data;
+using CareNotes.Api.Endpoints;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddDbContext<CareNotesDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("CareNotes")));
 
@@ -18,5 +22,9 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.MapClientEndpoints();
+app.MapNoteEndpoints();
+app.MapCareRecordEndpoints();
 
 app.Run();
