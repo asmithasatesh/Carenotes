@@ -24,5 +24,8 @@ public class CareNotesDbContext(DbContextOptions<CareNotesDbContext> options) : 
         // Deleting a client or carer must never wipe out their visits and notes.
         modelBuilder.Entity<Client>().HasMany(c => c.Visits).WithOne(v => v.Client).OnDelete(DeleteBehavior.Restrict);
         modelBuilder.Entity<Carer>().HasMany(c => c.Visits).WithOne(v => v.Carer).OnDelete(DeleteBehavior.Restrict);
+
+        // One login belongs to one carer.
+        modelBuilder.Entity<Carer>().HasIndex(c => c.KeycloakUserId).IsUnique();
     }
 }

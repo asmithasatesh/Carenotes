@@ -8,7 +8,7 @@ namespace CareNotes.Api.Tests;
 [Collection("Api")]
 public class ClientTests(ApiFixture api)
 {
-    private readonly HttpClient _http = api.CreateClient();
+    private readonly HttpClient _http = api.ClientFor(TestTokens.ClaireId, "Coordinator");
 
     [Fact]
     public async Task Clients_come_back_in_name_order()

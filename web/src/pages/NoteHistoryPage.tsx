@@ -14,7 +14,7 @@ export function NoteHistoryPage() {
     return error instanceof ApiError && error.status === 404 ? (
       <NotFoundPage title="Client not found" />
     ) : (
-      <LoadError onRetry={refetch} />
+      <LoadError error={error} onRetry={refetch} />
     )
   }
 

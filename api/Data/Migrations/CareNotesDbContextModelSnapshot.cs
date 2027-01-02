@@ -118,11 +118,17 @@ namespace CareNotes.Api.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("KeycloakUserId")
+                        .HasColumnType("text");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("KeycloakUserId")
+                        .IsUnique();
 
                     b.ToTable("Carers");
                 });

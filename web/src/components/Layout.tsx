@@ -1,24 +1,25 @@
+import { useAuth } from 'react-oidc-context'
 import { Link, Outlet } from 'react-router'
+import { useCurrentUser } from '../auth/useCurrentUser'
 import { Avatar } from './Avatar'
+import { Logo } from './Logo'
 
 export function Layout() {
+  const { signoutRedirect } = useAuth()
+  const { name } = useCurrentUser()
+
   return (
     <>
       <header className="app-header">
         <Link to="/" className="logo">
-          <svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true">
-            <rect width="30" height="34" rx="6" fill="var(--color-action)" />
-            <path
-              d="M7 10h16M7 17h16M7 24h9"
-              stroke="white"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-            />
-          </svg>
-          CareNotes
+          <Logo />
         </Link>
-        {/* Invented carer until login is added. */}
-        <Avatar name="Mary Joyce" />
+        <div className="account">
+          <Avatar name={name} />
+          <button type="button" className="text-button" onClick={() => void signoutRedirect()}>
+            Sign out
+          </button>
+        </div>
       </header>
       <main>
         <Outlet />

@@ -45,6 +45,7 @@ carenotes/
 3. Keycloak admin: http://localhost:8080 (user and password from `.env`)
 4. Front end: `cd web && npm install && npm run dev` (http://localhost:5173)
 5. API: `cd api && dotnet run`
+6. Sign in as `mary` (carer) or `claire` (coordinator) with the `DEMO_PASSWORD` from `.env`
 
 ## How I used GitHub Copilot
 

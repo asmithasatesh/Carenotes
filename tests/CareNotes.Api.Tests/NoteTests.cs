@@ -7,7 +7,7 @@ namespace CareNotes.Api.Tests;
 [Collection("Api")]
 public class NoteTests(ApiFixture api)
 {
-    private readonly HttpClient _http = api.CreateClient();
+    private readonly HttpClient _http = api.ClientFor(TestTokens.MaryId, "Carer");
 
     [Theory]
     [InlineData(null)]
@@ -38,15 +38,15 @@ public class NoteTests(ApiFixture api)
     [Fact]
     public async Task Second_note_for_a_visit_is_refused()
     {
-        // Bridie's visit yesterday already has a note.
-        var bridie = await GetClient("Bridie Walsh");
-        var notes = await _http.GetFromJsonAsync<List<NoteResponse>>($"/api/clients/{bridie.Id}/notes");
+        // Tom's visit yesterday already has a note.
+        var tom = await GetClient("Tom Brennan");
+        var notes = await _http.GetFromJsonAsync<List<NoteResponse>>($"/api/clients/{tom.Id}/notes");
         var existing = Assert.Single(notes!);
 
         var response = await SaveNote(existing.VisitId, "A different note");
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
-        Assert.Equal(existing.Text, (await GetClient("Bridie Walsh")).LastNote!.Text);
+        Assert.Equal(existing.Text, (await GetClient("Tom Brennan")).LastNote!.Text);
     }
 
     [Fact]

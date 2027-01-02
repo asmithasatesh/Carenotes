@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using CareNotes.Api.Auth;
 using CareNotes.Api.Data;
 using CareNotes.Api.Models;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -25,10 +27,12 @@ public static class CareRecordEndpoints
     }
 
     private static async Task<Results<Ok<CareRecordResponse>, NotFound>> GetCareRecord(
-        int noteId, CareNotesDbContext db)
+        int noteId, ClaimsPrincipal user, CareNotesDbContext db)
     {
+        var visibleClients = db.Clients.VisibleTo(user);
+
         var record = await db.CareRecords
-            .Where(r => r.CareNoteId == noteId)
+            .Where(r => r.CareNoteId == noteId && visibleClients.Contains(r.CareNote.Visit.Client))
             .Select(r => new CareRecordResponse(
                 r.Id,
                 r.CareNoteId,

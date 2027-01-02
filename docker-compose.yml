@@ -18,11 +18,15 @@ services:
 
   keycloak:
     image: quay.io/keycloak/keycloak:26.0
-    command: start-dev
+    # Creates the CareNotes realm from the file below when the container is new.
+    command: start-dev --import-realm
     restart: unless-stopped
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN}
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      DEMO_PASSWORD: ${DEMO_PASSWORD}
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro
     ports:
       - "8080:8080"
 
