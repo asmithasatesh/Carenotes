@@ -8,10 +8,10 @@ interface NoteListProps {
 }
 
 export function NoteList({ clientId, limit }: NoteListProps) {
-  const { data: notes, isPending, refetch } = useNotes(clientId)
+  const { data: notes, isPending, error, refetch } = useNotes(clientId)
 
   if (isPending) return <p>Loading…</p>
-  if (!notes) return <LoadError onRetry={refetch} />
+  if (!notes) return <LoadError error={error} onRetry={refetch} />
   if (notes.length === 0) return <p>No notes yet</p>
 
   return (

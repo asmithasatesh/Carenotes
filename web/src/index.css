@@ -73,6 +73,23 @@ main {
   background: var(--color-action-soft);
 }
 
+.account {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.text-button {
+  min-height: 44px;
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  color: var(--color-action);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
 .logo {
   display: flex;
   align-items: center;
@@ -99,6 +116,67 @@ main {
   border: solid currentColor;
   border-width: 0 0 2.5px 2.5px;
   transform: rotate(45deg);
+}
+
+/* Sign in */
+.sign-in {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--color-surface);
+}
+
+.sign-in main {
+  width: 100%;
+  padding-top: 40px;
+}
+
+.sign-in h1 {
+  margin-top: 36px;
+  font-size: 30px;
+}
+
+.sign-in .error-text {
+  margin: 16px 0 0;
+}
+
+.sign-in main > .button {
+  width: 100%;
+}
+
+.demo-accounts {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  margin-top: 24px;
+  padding: 20px max(20px, calc((100% - 600px) / 2));
+  background: var(--color-page);
+}
+
+.demo-accounts h2 {
+  margin: 0;
+}
+
+.demo-accounts button {
+  display: grid;
+  padding: 10px 16px;
+  font: inherit;
+  font-size: 15px;
+  color: inherit;
+  text-align: left;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.demo-accounts button:hover {
+  border-color: var(--color-action);
+}
+
+.demo-accounts strong {
+  font-size: 17px;
 }
 
 /* Small shared pieces */

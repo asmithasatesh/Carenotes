@@ -1,14 +1,22 @@
 import { Link, useParams } from 'react-router'
 import { useClient } from '../api/clients'
 import { ApiError } from '../api/http'
+import { useCurrentUser } from '../auth/useCurrentUser'
 import { LoadError } from '../components/LoadError'
 import { NoteList } from '../components/NoteList'
 import { Tag } from '../components/Tag'
 import { isNoteDue, riskLabels } from '../lib/clients'
+import type { Visit } from '../types/client'
 import { NotFoundPage } from './NotFoundPage'
+
+function getNoteStatus(visit: Visit | null) {
+  if (!visit) return 'No visit today, so no note to write.'
+  return visit.hasNote ? "Today's note is already written." : "Today's note isn't written yet."
+}
 
 export function ClientPage() {
   const { id } = useParams()
+  const { isCarer } = useCurrentUser()
   const { data: client, isPending, error, refetch } = useClient(Number(id))
 
   if (isPending) return <p>Loading…</p>
@@ -16,7 +24,7 @@ export function ClientPage() {
     return error instanceof ApiError && error.status === 404 ? (
       <NotFoundPage title="Client not found" />
     ) : (
-      <LoadError onRetry={refetch} />
+      <LoadError error={error} onRetry={refetch} />
     )
   }
 
@@ -25,7 +33,7 @@ export function ClientPage() {
   return (
     <>
       <Link to="/" className="back-link">
-        My clients
+        {isCarer ? 'My clients' : 'Clients'}
       </Link>
       <h1>{client.name}</h1>
       <p className="muted">
@@ -49,14 +57,12 @@ export function ClientPage() {
       </div>
       <NoteList clientId={client.id} limit={3} />
 
-      {todaysVisit && !todaysVisit.hasNote ? (
+      {isCarer && todaysVisit && !todaysVisit.hasNote ? (
         <Link to={`/clients/${client.id}/note`} className="button button-primary">
           Write note
         </Link>
       ) : (
-        <p className="muted centred">
-          {todaysVisit ? "Today's note is already written." : 'No visit today, so no note to write.'}
-        </p>
+        <p className="muted centred">{getNoteStatus(todaysVisit)}</p>
       )}
     </>
   )

@@ -9,6 +9,9 @@ import { NotFoundPage } from './NotFoundPage'
 function getSaveError(error: Error | null) {
   if (!error) return undefined
   if (error instanceof ApiError && error.status === 409) return 'This visit already has a note.'
+  if (error instanceof ApiError && error.status === 401) {
+    return "You've been signed out. Copy your note, then reload this page to sign in again."
+  }
   return "Your note wasn't saved. It's still here, so please try again."
 }
 
@@ -25,7 +28,7 @@ export function WriteNotePage() {
         {error instanceof ApiError && error.status === 404 ? (
           <NotFoundPage title="Client not found" />
         ) : (
-          <LoadError onRetry={refetch} />
+          <LoadError error={error} onRetry={refetch} />
         )}
       </main>
     )
