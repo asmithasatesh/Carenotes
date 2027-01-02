@@ -12,6 +12,7 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 builder.Services.AddDbContext<CareNotesDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("CareNotes")));
 builder.Services.AddCareNotesAuth(builder.Configuration);
+builder.Services.AddScoped<AuditLog>();
 
 var app = builder.Build();
 
@@ -30,5 +31,6 @@ app.UseAuthorization();
 app.MapClientEndpoints();
 app.MapNoteEndpoints();
 app.MapCareRecordEndpoints();
+app.MapAuditLogEndpoints();
 
 app.Run();

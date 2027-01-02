@@ -21,7 +21,7 @@ public static class NoteEndpoints
     }
 
     private static async Task<Results<Ok<List<NoteResponse>>, NotFound>> GetNotes(
-        int clientId, ClaimsPrincipal user, CareNotesDbContext db)
+        int clientId, ClaimsPrincipal user, CareNotesDbContext db, AuditLog audit)
     {
         if (!await db.Clients.VisibleTo(user).AnyAsync(c => c.Id == clientId)) return TypedResults.NotFound();
 
@@ -31,11 +31,12 @@ public static class NoteEndpoints
             .Select(n => new NoteResponse(n.Id, n.VisitId, n.Visit.Carer.Name, n.Text, n.CreatedAt))
             .ToListAsync();
 
+        await audit.AddAsync(user, AuditAction.Viewed, "NoteHistory", clientId: clientId);
         return TypedResults.Ok(notes);
     }
 
     private static async Task<Results<Created<NoteResponse>, ValidationProblem, NotFound, Conflict<string>>> SaveNote(
-        int visitId, SaveNoteRequest request, ClaimsPrincipal user, CareNotesDbContext db)
+        int visitId, SaveNoteRequest request, ClaimsPrincipal user, CareNotesDbContext db, AuditLog audit)
     {
         var text = request.Text?.Trim();
         if (string.IsNullOrEmpty(text))
@@ -56,6 +57,8 @@ public static class NoteEndpoints
         var note = new CareNote { VisitId = visitId, Text = text, CreatedAt = DateTimeOffset.UtcNow };
         db.CareNotes.Add(note);
 
+        // The note and its audit entry are saved together or not at all.
+        await using var transaction = await db.Database.BeginTransactionAsync();
         try
         {
             await db.SaveChangesAsync();
@@ -66,6 +69,9 @@ public static class NoteEndpoints
         {
             return TypedResults.Conflict("This visit already has a note.");
         }
+
+        await audit.AddAsync(user, AuditAction.Created, nameof(CareNote), note.Id, visit.ClientId);
+        await transaction.CommitAsync();
 
         return TypedResults.Created(
             $"/api/clients/{visit.ClientId}/notes",
