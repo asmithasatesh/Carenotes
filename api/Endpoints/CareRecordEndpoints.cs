@@ -27,22 +27,25 @@ public static class CareRecordEndpoints
     }
 
     private static async Task<Results<Ok<CareRecordResponse>, NotFound>> GetCareRecord(
-        int noteId, ClaimsPrincipal user, CareNotesDbContext db)
+        int noteId, ClaimsPrincipal user, CareNotesDbContext db, AuditLog audit)
     {
         var visibleClients = db.Clients.VisibleTo(user);
 
         var record = await db.CareRecords
             .Where(r => r.CareNoteId == noteId && visibleClients.Contains(r.CareNote.Visit.Client))
-            .Select(r => new CareRecordResponse(
+            .Select(r => new { r.CareNote.Visit.ClientId, Response = new CareRecordResponse(
                 r.Id,
                 r.CareNoteId,
                 r.MedicationTaken,
                 r.AteWell,
                 r.PersonalCare,
                 r.Mood,
-                r.RiskFlags.Select(f => new RiskFlagResponse(f.Type, f.Level)).ToList()))
+                r.RiskFlags.Select(f => new RiskFlagResponse(f.Type, f.Level)).ToList()) })
             .SingleOrDefaultAsync();
 
-        return record is null ? TypedResults.NotFound() : TypedResults.Ok(record);
+        if (record is null) return TypedResults.NotFound();
+
+        await audit.AddAsync(user, AuditAction.Viewed, nameof(CareRecord), record.Response.Id, record.ClientId);
+        return TypedResults.Ok(record.Response);
     }
 }

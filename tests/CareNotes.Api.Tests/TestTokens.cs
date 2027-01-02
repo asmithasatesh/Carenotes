@@ -27,7 +27,12 @@ public static class TestTokens
             Audience = audience,
             NotBefore = DateTime.UtcNow.AddHours(-1),
             Expires = DateTime.UtcNow.AddMinutes(expiresInMinutes),
-            Claims = new Dictionary<string, object> { ["sub"] = userId, ["roles"] = new[] { role } },
+            Claims = new Dictionary<string, object> 
+            {
+                ["sub"] = userId,
+                ["name"] = "Test User",
+                ["roles"] = new[] { role }
+            },
             SigningCredentials = new SigningCredentials(key ?? Key, SecurityAlgorithms.HmacSha256)
         });
 }

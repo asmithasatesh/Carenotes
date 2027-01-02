@@ -13,6 +13,7 @@ public static class Roles
 public static class AuthSetup
 {
     public const string CarerOnly = "CarerOnly";
+    public const string CoordinatorOnly = "CoordinatorOnly";
 
     public static void AddCareNotesAuth(this IServiceCollection services, IConfiguration configuration)
     {
@@ -34,6 +35,7 @@ public static class AuthSetup
             .SetFallbackPolicy(new AuthorizationPolicyBuilder()
                 .RequireRole(Roles.Carer, Roles.Coordinator)
                 .Build())
-            .AddPolicy(CarerOnly, policy => policy.RequireRole(Roles.Carer));
+            .AddPolicy(CarerOnly, policy => policy.RequireRole(Roles.Carer))
+            .AddPolicy(CoordinatorOnly, policy => policy.RequireRole(Roles.Coordinator));
     }
 }

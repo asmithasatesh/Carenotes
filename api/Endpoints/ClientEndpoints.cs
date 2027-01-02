@@ -32,17 +32,22 @@ public static class ClientEndpoints
     }
 
     private static async Task<Ok<List<ClientResponse>>> GetClients(
-        ClaimsPrincipal user, CareNotesDbContext db)
+        ClaimsPrincipal user, CareNotesDbContext db, AuditLog audit)
     {
         var clients = await ToResponse(db.Clients.OrderBy(c => c.Name), user, db).ToListAsync();
+
+        await audit.AddAsync(user, AuditAction.Viewed, "ClientList");
         return TypedResults.Ok(clients);
     }
 
     private static async Task<Results<Ok<ClientResponse>, NotFound>> GetClient(
-        int id, ClaimsPrincipal user, CareNotesDbContext db)
+        int id, ClaimsPrincipal user, CareNotesDbContext db, AuditLog audit)
     {
         var client = await ToResponse(db.Clients.Where(c => c.Id == id), user, db).SingleOrDefaultAsync();
-        return client is null ? TypedResults.NotFound() : TypedResults.Ok(client);
+        if (client is null) return TypedResults.NotFound();
+
+        await audit.AddAsync(user, AuditAction.Viewed, nameof(Client), id, clientId: id);
+        return TypedResults.Ok(client);
     }
 
     private static IQueryable<ClientResponse> ToResponse(
