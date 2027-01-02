@@ -6,15 +6,19 @@ namespace CareNotes.Api.Data;
 // Invented people for development only. Never put real client data here.
 public static class SeedData
 {
+    // Mary's fixed id in keycloak/carenotes-realm.json.
+    private const string MaryKeycloakId = "11111111-1111-4111-8111-111111111111";
+
     public static async Task AddAsync(CareNotesDbContext db)
     {
         if (await db.Clients.AnyAsync())
         {
+            await LinkMaryAsync(db);
             await AddTodaysVisitsAsync(db);
             return;
         }
 
-        var mary = new Carer { Name = "Mary Joyce" };
+        var mary = new Carer { Name = "Mary Joyce", KeycloakUserId = MaryKeycloakId };
         var liam = new Carer { Name = "Liam Sample" };
 
         var nora = new Client
@@ -73,6 +77,16 @@ public static class SeedData
             NewVisit(nora, mary, At(0, 9, 0), At(0, 9, 45)),
             NewVisit(patrick, mary, At(0, 11, 0), At(0, 11, 45)));
 
+        await db.SaveChangesAsync();
+    }
+
+    // Databases seeded before logins existed have a Mary without one.
+    private static async Task LinkMaryAsync(CareNotesDbContext db)
+    {
+        var mary = await db.Carers.FirstOrDefaultAsync(c => c.Name == "Mary Joyce");
+        if (mary is null || mary.KeycloakUserId is not null) return;
+
+        mary.KeycloakUserId = MaryKeycloakId;
         await db.SaveChangesAsync();
     }
 

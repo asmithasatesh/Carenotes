@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using CareNotes.Api.Auth;
 using CareNotes.Api.Data;
 using CareNotes.Api.Models;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -29,25 +31,29 @@ public static class ClientEndpoints
         group.MapGet("/{id:int}", GetClient);
     }
 
-    private static async Task<Ok<List<ClientResponse>>> GetClients(CareNotesDbContext db)
+    private static async Task<Ok<List<ClientResponse>>> GetClients(
+        ClaimsPrincipal user, CareNotesDbContext db)
     {
-        var clients = await ToResponse(db.Clients.OrderBy(c => c.Name)).ToListAsync();
+        var clients = await ToResponse(db.Clients.OrderBy(c => c.Name), user, db).ToListAsync();
         return TypedResults.Ok(clients);
     }
 
-    private static async Task<Results<Ok<ClientResponse>, NotFound>> GetClient(int id, CareNotesDbContext db)
+    private static async Task<Results<Ok<ClientResponse>, NotFound>> GetClient(
+        int id, ClaimsPrincipal user, CareNotesDbContext db)
     {
-        var client = await ToResponse(db.Clients.Where(c => c.Id == id)).SingleOrDefaultAsync();
+        var client = await ToResponse(db.Clients.Where(c => c.Id == id), user, db).SingleOrDefaultAsync();
         return client is null ? TypedResults.NotFound() : TypedResults.Ok(client);
     }
 
-    private static IQueryable<ClientResponse> ToResponse(IQueryable<Client> clients)
+    private static IQueryable<ClientResponse> ToResponse(
+        IQueryable<Client> clients, ClaimsPrincipal user, CareNotesDbContext db)
     {
+        var visibleVisits = db.Visits.VisibleTo(user);
         var now = DateTime.Today;
         var today = new DateTimeOffset(now).ToUniversalTime();
         var tomorrow = new DateTimeOffset(now.AddDays(1)).ToUniversalTime();
 
-        return clients.Select(c => new ClientResponse(
+        return clients.VisibleTo(user).Select(c => new ClientResponse(
             c.Id,
             c.Name,
             // Send the age only: the screens never need the full date of birth.
@@ -62,8 +68,8 @@ public static class ClientEndpoints
                 .Select(v => new LastNoteResponse(v.CareNote!.Text, v.CareNote.CreatedAt))
                 .FirstOrDefault(),
             // With several visits today, show the first one that still needs a note.
-            c.Visits
-                .Where(v => v.StartsAt >= today && v.StartsAt < tomorrow)
+            visibleVisits
+                .Where(v => v.ClientId == c.Id && v.StartsAt >= today && v.StartsAt < tomorrow)
                 .OrderBy(v => v.CareNote != null)
                 .ThenBy(v => v.StartsAt)
                 .Select(v => new TodaysVisitResponse(v.Id, v.StartsAt, v.EndsAt, v.CareNote != null))

@@ -8,7 +8,7 @@ namespace CareNotes.Api.Tests;
 [Collection("Api")]
 public class CareRecordTests(ApiFixture api)
 {
-    private readonly HttpClient _http = api.CreateClient();
+    private readonly HttpClient _http = api.ClientFor(TestTokens.ClaireId, "Coordinator");
 
     [Fact]
     public async Task Things_the_note_did_not_mention_stay_null()

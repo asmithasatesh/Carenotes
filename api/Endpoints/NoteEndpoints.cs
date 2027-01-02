@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using CareNotes.Api.Auth;
 using CareNotes.Api.Data;
 using CareNotes.Api.Models;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -15,13 +17,13 @@ public static class NoteEndpoints
     public static void MapNoteEndpoints(this IEndpointRouteBuilder app)
     {
         app.MapGet("/api/clients/{clientId:int}/notes", GetNotes);
-        app.MapPost("/api/visits/{visitId:int}/note", SaveNote);
+        app.MapPost("/api/visits/{visitId:int}/note", SaveNote).RequireAuthorization(AuthSetup.CarerOnly);
     }
 
     private static async Task<Results<Ok<List<NoteResponse>>, NotFound>> GetNotes(
-        int clientId, CareNotesDbContext db)
+        int clientId, ClaimsPrincipal user, CareNotesDbContext db)
     {
-        if (!await db.Clients.AnyAsync(c => c.Id == clientId)) return TypedResults.NotFound();
+        if (!await db.Clients.VisibleTo(user).AnyAsync(c => c.Id == clientId)) return TypedResults.NotFound();
 
         var notes = await db.CareNotes
             .Where(n => n.Visit.ClientId == clientId)
@@ -33,7 +35,7 @@ public static class NoteEndpoints
     }
 
     private static async Task<Results<Created<NoteResponse>, ValidationProblem, NotFound, Conflict<string>>> SaveNote(
-        int visitId, SaveNoteRequest request, CareNotesDbContext db)
+        int visitId, SaveNoteRequest request, ClaimsPrincipal user, CareNotesDbContext db)
     {
         var text = request.Text?.Trim();
         if (string.IsNullOrEmpty(text))
@@ -44,7 +46,11 @@ public static class NoteEndpoints
             });
         }
 
-        var visit = await db.Visits.Include(v => v.Carer).SingleOrDefaultAsync(v => v.Id == visitId);
+        // The note goes out under the visit's carer, so only that carer may write it.
+        var userId = user.KeycloakId();
+        var visit = await db.Visits
+            .Include(v => v.Carer)
+            .SingleOrDefaultAsync(v => v.Id == visitId && v.Carer.KeycloakUserId == userId);
         if (visit is null) return TypedResults.NotFound();
 
         var note = new CareNote { VisitId = visitId, Text = text, CreatedAt = DateTimeOffset.UtcNow };
